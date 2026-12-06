@@ -84,12 +84,12 @@ def _describe(feature: str, row: pd.Series) -> str:
     if feature == "amt_vs_usual":
         return f"amount is {value:.1f}× this customer's usual"
     if feature == "txns_last_24h":
-        return f"{value} purchases on this card in the last 24 hours"
+        return f"{value} purchase{'' if value == 1 else 's'} on this card in the last 24 hours"
     return f"category: {str(value).replace('_', ' ')}"
 
 
 def reasons(model: Pipeline, row: pd.DataFrame, top_n: int = 3) -> list[str]:
-    """The `top_n` features that pushed this score most toward fraud, as plain phrases."""
+    """The `top_n` features that moved this score the most (up or down), as plain phrases."""
     prep, classifier = model.named_steps["prep"], model.named_steps["model"]
     transformed = prep.transform(row)
     contributions = shap.TreeExplainer(classifier).shap_values(transformed)[0]
@@ -102,8 +102,12 @@ def reasons(model: Pipeline, row: pd.DataFrame, top_n: int = 3) -> list[str]:
         feature = "category" if column.startswith("cat__") else name
         per_feature[feature] += contribution
 
-    strongest = sorted(per_feature, key=per_feature.get, reverse=True)[:top_n]
-    return [_describe(feature, row.iloc[0]) for feature in strongest]
+    # Rank by size of the push, whichever direction, and say which way each one pushed.
+    strongest = sorted(per_feature, key=lambda f: abs(per_feature[f]), reverse=True)[:top_n]
+    return [
+        f"{_describe(f, row.iloc[0])} ({'raises' if per_feature[f] > 0 else 'lowers'} risk)"
+        for f in strongest
+    ]
 
 
 def predict_one(model: Pipeline, threshold: float, inputs: dict) -> dict:

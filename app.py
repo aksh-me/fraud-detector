@@ -95,6 +95,6 @@ if submitted:
         st.error("🚩 Would be flagged for review (in the riskiest 1% of transactions).")
     else:
         st.success("✅ Not flagged.")
-    st.subheader("Top reasons for this score")
+    st.subheader("What moved this score most")
     for reason in result["reasons"]:
         st.markdown(f"- {reason}")
