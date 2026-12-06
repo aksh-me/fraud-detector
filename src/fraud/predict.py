@@ -72,16 +72,20 @@ def _clock(hour: int) -> str:
 
 def _describe(feature: str, row: pd.Series) -> str:
     value = row[feature]
-    phrases = {
-        "amt": f"amount of ${value:,.2f}",
-        "hour": f"made at {_clock(int(value))}",
-        "age": f"customer is {value} years old",
-        "distance_km": f"{value:,.0f} km from the customer's home",
-        "amt_vs_usual": f"amount is {value:.1f}× this customer's usual",
-        "txns_last_24h": f"{value} purchases on this card in the last 24 hours",
-        "category": f"category: {str(value).replace('_', ' ')}",
-    }
-    return phrases[feature]
+    # Build only the phrase asked for: number formats like ",.2f" would crash on the category text.
+    if feature == "amt":
+        return f"amount of ${value:,.2f}"
+    if feature == "hour":
+        return f"made at {_clock(int(value))}"
+    if feature == "age":
+        return f"customer is {value} years old"
+    if feature == "distance_km":
+        return f"{value:,.0f} km from the customer's home"
+    if feature == "amt_vs_usual":
+        return f"amount is {value:.1f}× this customer's usual"
+    if feature == "txns_last_24h":
+        return f"{value} purchases on this card in the last 24 hours"
+    return f"category: {str(value).replace('_', ' ')}"
 
 
 def reasons(model: Pipeline, row: pd.DataFrame, top_n: int = 3) -> list[str]:
