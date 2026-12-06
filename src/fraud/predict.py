@@ -28,7 +28,7 @@ PRESETS = {
         "age": 42,
         "distance_km": 80.0,
         "usual_amount": 60.0,
-        "txns_last_24h": 5,
+        "txns_last_24h": 7,
     },
 }
 
