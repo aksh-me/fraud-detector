@@ -35,3 +35,17 @@ def test_amt_vs_usual_computed():
 def test_every_feature_can_be_described(feature):
     row = row_from_inputs(PRESETS["Suspicious purchase"]).iloc[0]
     assert isinstance(_describe(feature, row), str)
+
+
+def test_every_reason_says_which_way_it_pushes(trained):
+    model, threshold = trained
+    for preset in PRESETS.values():
+        for reason in predict_one(model, threshold, preset)["reasons"]:
+            assert reason.endswith("(raises risk)") or reason.endswith("(lowers risk)"), reason
+
+
+def test_low_risk_purchase_explains_what_lowered_it(trained):
+    # Synthetic rule: fraud = 6+ recent purchases, so 1 recent purchase is the strongest "safe" signal.
+    model, threshold = trained
+    top = predict_one(model, threshold, PRESETS["Typical purchase"])["reasons"][0]
+    assert top == "1 purchase on this card in the last 24 hours (lowers risk)"
