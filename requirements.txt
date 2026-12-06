@@ -6,3 +6,4 @@ streamlit~=1.68
 joblib~=1.6
 matplotlib~=3.11
 pytest~=9.2
+-e .

@@ -1,6 +1,7 @@
 import pytest
 
-from fraud.predict import PRESETS, predict_one, row_from_inputs
+from fraud.features import FEATURES
+from fraud.predict import PRESETS, _describe, predict_one, row_from_inputs
 
 
 def test_predict_one_shape(trained):
@@ -28,3 +29,9 @@ def test_bad_inputs_raise_value_error(bad):
 def test_amt_vs_usual_computed():
     row = row_from_inputs({**PRESETS["Typical purchase"], "amount": 80, "usual_amount": 10})
     assert row.loc[0, "amt_vs_usual"] == 8.0
+
+
+@pytest.mark.parametrize("feature", FEATURES)
+def test_every_feature_can_be_described(feature):
+    row = row_from_inputs(PRESETS["Suspicious purchase"]).iloc[0]
+    assert isinstance(_describe(feature, row), str)
