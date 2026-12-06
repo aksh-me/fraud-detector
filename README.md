@@ -4,7 +4,7 @@
 
 A credit-card fraud model that **explains itself**. Type in a transaction and get a risk score plus the top reasons behind it, in plain words ("amount of $900.00", "made at 3 a.m.").
 
-**Live demo:** _coming soon_
+**Live demo:** https://fraud-detection-proj.streamlit.app
 
 > Built on **synthetic** data (the Sparkov generator, US-based). No real people or cards are involved.
 
