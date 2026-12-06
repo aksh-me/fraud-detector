@@ -20,3 +20,14 @@ def synthetic():
     df["is_fraud"] = (df["txns_last_24h"] >= 6).astype(int)
     df["is_test"] = np.arange(n) >= 400
     return df
+
+
+@pytest.fixture(scope="session")
+def trained(synthetic, tmp_path_factory):
+    """(model, threshold) trained once on the synthetic rows, loaded the way the app loads it."""
+    from fraud.predict import load_model
+    from fraud.train import train_and_save
+
+    root = tmp_path_factory.mktemp("trained")
+    train_and_save(synthetic, root / "models", root / "reports")
+    return load_model(root / "models")
