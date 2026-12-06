@@ -1,3 +1,5 @@
 [tool.pytest.ini_options]
 pythonpath = ["src"]
 testpaths = ["tests"]
+# shap's own plotting code triggers matplotlib deprecation notices on import; not our code.
+filterwarnings = ["ignore::PendingDeprecationWarning:shap.*"]
