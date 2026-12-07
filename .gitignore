@@ -6,3 +6,4 @@ data/raw/
 .env
 .superpowers/
 *.egg-info/
+brag-output/
