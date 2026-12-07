@@ -64,6 +64,14 @@ I wrote down my assumptions before training, then checked them:
 | Fraud amounts are unusual for the customer | **Strongly yes.** Median amount is 5.2× the card's usual for fraud vs 0.7× for normal. |
 | Fraud happens at night | **Strongly yes.** 85% of fraud happens between 10 p.m. and 4 a.m., vs 23% of normal purchases. |
 
+**A surprise the explanations revealed: age.** In the "Suspicious purchase" example, the customer's age (42) is the second-strongest reason. That looked odd, so I checked. For online purchases of $800–1,000 made between midnight and 4 a.m., 94% were fraud for customers aged 50 or under, and none were for customers over 50. The model learned that split: the same purchase scores 99.8% at age 42 but 32% at age 55. Three caveats:
+
+- It's a quirk of how the synthetic data was generated, not how real fraud works.
+- The over-50 side rests on only 43 purchases.
+- A real bank would have to justify scoring people partly by their age.
+
+This is exactly why the model explains its scores: the explanations surfaced a pattern I would otherwise have missed.
+
 ## How it works
 
 ```
