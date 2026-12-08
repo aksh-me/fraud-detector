@@ -40,6 +40,33 @@ def load_model(models_dir: Path = Path("models")) -> tuple[Pipeline, float]:
     return model, threshold
 
 
+LABELS = {
+    "amt": "Amount ($)",
+    "hour": "Hour of day",
+    "age": "Customer age",
+    "distance_km": "Distance from customer's home (km)",
+    "amt_vs_usual": "Amount compared with the customer's usual",
+    "txns_last_24h": "Purchases on this card in the last 24 hours",
+}
+
+
+def load_ranges(models_dir: Path = Path("models")) -> dict[str, list[float]]:
+    """Min and max of each number feature in training. Models trained before this file existed have none."""
+    path = Path(models_dir) / "ranges.json"
+    return json.loads(path.read_text()) if path.exists() else {}
+
+
+def range_warnings(row: pd.DataFrame, ranges: dict[str, list[float]]) -> list[str]:
+    """One plain-language warning per input the model never saw anything like during training."""
+    values = row.iloc[0]
+    return [
+        f"{LABELS[f]} is {values[f]:,g}, outside what the model saw in training ({lo:,g} to {hi:,g}). "
+        "It treats this like the nearest value it knows, so this score may not be reliable."
+        for f, (lo, hi) in ranges.items()
+        if not lo <= values[f] <= hi
+    ]
+
+
 def row_from_inputs(inputs: dict) -> pd.DataFrame:
     """Turn the app's form values into one row of model features. Rejects impossible values."""
     if inputs["usual_amount"] <= 0:
@@ -110,7 +137,12 @@ def reasons(model: Pipeline, row: pd.DataFrame, top_n: int = 3) -> list[str]:
     ]
 
 
-def predict_one(model: Pipeline, threshold: float, inputs: dict) -> dict:
+def predict_one(model: Pipeline, threshold: float, inputs: dict, ranges: dict | None = None) -> dict:
     row = row_from_inputs(inputs)
     score = float(model.predict_proba(row)[0, 1])
-    return {"score": score, "flagged": score >= threshold, "reasons": reasons(model, row)}
+    return {
+        "score": score,
+        "flagged": score >= threshold,
+        "reasons": reasons(model, row),
+        "warnings": range_warnings(row, ranges or {}),
+    }
