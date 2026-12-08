@@ -99,6 +99,9 @@ def train_and_save(features: pd.DataFrame, models_dir: Path, reports_dir: Path) 
     threshold = float(np.quantile(train_scores, 1 - ALERT_BUDGET))
 
     joblib.dump(model, models_dir / "model.joblib", compress=3)
+    # Trees can't extrapolate, so the app warns when an input is outside what training saw.
+    ranges = {f: [train[f].min().item(), train[f].max().item()] for f in NUMERIC}
+    (models_dir / "ranges.json").write_text(json.dumps(ranges, indent=2))
     (models_dir / "threshold.json").write_text(
         json.dumps({"budget": ALERT_BUDGET, "threshold": threshold}, indent=2)
     )

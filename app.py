@@ -13,14 +13,14 @@ import streamlit as st
 # The code lives in src/fraud; Streamlit runs this file directly, so tell Python where to find it.
 sys.path.insert(0, str(Path(__file__).parent / "src"))
 
-from fraud.predict import PRESETS, load_model, predict_one  # noqa: E402
+from fraud.predict import PRESETS, load_model, load_ranges, predict_one  # noqa: E402
 
 MODELS_DIR = os.environ.get("FRAUD_MODELS_DIR", str(Path(__file__).parent / "models"))
 
 
 @st.cache_resource
 def get_model(models_dir: str):
-    return load_model(Path(models_dir))
+    return (*load_model(Path(models_dir)), load_ranges(Path(models_dir)))
 
 
 def use_preset(name: str, categories: list[str]) -> None:
@@ -44,7 +44,7 @@ st.caption(
 )
 
 try:
-    model, threshold = get_model(MODELS_DIR)
+    model, threshold, ranges = get_model(MODELS_DIR)
 except FileNotFoundError:
     st.error(f"No trained model found in `{MODELS_DIR}`. Run `python -m fraud.train` first.")
     st.stop()
@@ -85,7 +85,7 @@ if submitted:
         "txns_last_24h": st.session_state.txns_last_24h,
     }
     try:
-        result = predict_one(model, threshold, inputs)
+        result = predict_one(model, threshold, inputs, ranges)
     except ValueError as error:
         st.error(str(error))
         st.stop()
@@ -95,6 +95,8 @@ if submitted:
         st.error("🚩 Would be flagged for review (in the riskiest 1% of transactions).")
     else:
         st.success("✅ Not flagged.")
+    for warning in result["warnings"]:
+        st.warning(f"⚠️ {warning}")
     st.subheader("What moved this score most")
     for reason in result["reasons"]:
         st.markdown(f"- {reason}")

@@ -83,7 +83,7 @@ data/raw/*.csv ──► features.py ──► train.py ──► models/model.j
 - **`src/fraud/features.py`** turns raw rows into the features above.
 - **`src/fraud/evaluate.py`** has the alert-budget metrics.
 - **`src/fraud/train.py`** trains both models in scikit-learn `Pipeline`s, so the app runs the exact same preprocessing. It also writes the results and chart. "Flagged" means the score is in the riskiest 1%, using a threshold set on **training** scores only.
-- **`src/fraud/predict.py`** scores one transaction. **SHAP** measures how much each feature pushed that score up or down, and the strongest ones become the plain-language reasons.
+- **`src/fraud/predict.py`** scores one transaction. **SHAP** measures how much each feature pushed that score up or down, and the strongest ones become the plain-language reasons. If an input is outside the range the model saw in training (say, 10,000 purchases in a day when training never went past 35), the app warns that the score may not be reliable: tree models can't extrapolate, they treat 10,000 exactly like 35.
 - **`app.py`** is the Streamlit page.
 
 ## Run it locally
@@ -96,7 +96,7 @@ python -m venv .venv
 pip install -r requirements.txt
 
 streamlit run app.py            # uses the trained model in models/
-python -m pytest                # 37 tests, no dataset needed
+python -m pytest                # 44 tests, no dataset needed
 ```
 
 To retrain, download the [Credit Card Transactions Fraud Detection Dataset](https://www.kaggle.com/datasets/kartik2112/fraud-detection) (by kartik2112) from Kaggle and put `fraudTrain.csv` and `fraudTest.csv` in `data/raw/`. Then run `python -m fraud.train`, which takes about 30 seconds.

@@ -42,3 +42,12 @@ def test_missing_model_shows_help(tmp_path, monkeypatch):
     monkeypatch.setenv("FRAUD_MODELS_DIR", str(tmp_path))
     at = AppTest.from_file(APP, default_timeout=60).run()
     assert "python -m fraud.train" in at.error[0].value
+
+
+def test_warns_about_input_beyond_training_range(models_dir, monkeypatch):
+    monkeypatch.setenv("FRAUD_MODELS_DIR", str(models_dir))
+    at = AppTest.from_file(APP, default_timeout=60).run()
+    at.number_input(key="txns_last_24h").set_value(10000)
+    at.button(key="FormSubmitter:transaction-Score this transaction").click().run()
+    assert not at.exception, at.exception
+    assert "outside what the model saw" in at.warning[0].value

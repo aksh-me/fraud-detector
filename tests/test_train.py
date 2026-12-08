@@ -1,7 +1,9 @@
+import json
+
 import joblib
 import pytest
 
-from fraud.features import FEATURES
+from fraud.features import FEATURES, NUMERIC
 from fraud.train import main, train_and_save
 
 ARTIFACTS = [
@@ -33,3 +35,11 @@ def test_main_missing_data_exits_with_help(tmp_path, capsys):
         main(tmp_path)
     assert e.value.code == 1
     assert "fraudTrain.csv" in capsys.readouterr().out
+
+
+def test_saves_training_ranges_of_number_features(synthetic, tmp_path):
+    train_and_save(synthetic, tmp_path / "models", tmp_path / "reports")
+    ranges = json.loads((tmp_path / "models" / "ranges.json").read_text())
+    train = synthetic[~synthetic["is_test"]]
+    assert set(ranges) == set(NUMERIC)
+    assert ranges["amt"] == [train["amt"].min(), train["amt"].max()]  # training rows only
