@@ -107,7 +107,11 @@ Python 3.11 · pandas · scikit-learn · SHAP · Streamlit · pytest · GitHub A
 
 ## What I learned
 
-<!-- Aksh writes this section: 3–5 honest bullets in your own words. -->
+- **Explanations expose what a model really learned.** In the suspicious example, the customer's age was the second-strongest reason, which looked odd. Digging in, I found the synthetic data had a pattern: big online purchases at night were almost always fraud for customers under 50 and never for those over 50. A real bank would also have to be careful about scoring people by age.
+- **A model can't judge what it has never seen.** I typed 10,000 purchases in 24 hours into my own app and got 0% risk. Training never went past 35, and tree models treat anything bigger as if it were 35. I added a warning for inputs outside the training range.
+- **Synthetic data teaches unrealistic lessons.** A $1,500 purchase scored lower than a $1,000 one, because the data generator never created a fraud above $1,376, so the model learned that big purchases are safe. The data limits a model more than the algorithm does.
+- **"Works on my laptop" isn't "works in production."** After one update, the live app crashed with an ImportError while every test passed locally. The server was still running the old code in memory, and restarting it fixed the problem.
+- **AI speeds me up, but I own the result.** I built this with an AI assistant, then tested it like a skeptic: I questioned outputs that looked wrong and had them investigated and fixed.
 
 ## Built with AI assistance
 
